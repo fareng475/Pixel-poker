@@ -12,3 +12,8 @@ Texas Hold'em poker game with pixel art, 21 robot opponents, shop, missions and 
 - `capacitor.config.json`, `package.json`, `copy-font.js` - Capacitor (Android) setup
 - `icon-*.png` - app icon sources
 - `.github/workflows/build-apk.yml` - builds the APK
+
+## Notes
+- Phone back button: goes to the previous screen (closes the app on the home screen). Uses `@capacitor/app`.
+- Secret code (Settings > SECRET CODE): `234567` unlocks the hidden card backs SPADE, STAR and HEART in the Shop.
+- `icon-background.png` must stay a plain pattern (no cards), because the Android adaptive icon puts `icon-foreground.png` on top of it.

@@ -107,6 +107,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .ok{color:#5dff7a}.no{color:#f88}
 .b-bl{background:#2a62d6;color:#fff}
 .tb{position:sticky;top:0;z-index:5;display:inline-block;width:auto;margin:0 0 8px;padding:10px 16px;font-size:11px;background:#2a62d6;color:#fff}
+.card.back.px::after{background:var(--bk) 0 0/100% 100% no-repeat;image-rendering:pixelated}
 </style></head><body><div id="glow"></div><div id="menu"></div><div class="wrap"><div id="sc">
 <h1>PIXEL POKER</h1><div id="bar"><button id="mn" class="b-f">&lsaquo; BACK</button><span id="bk"></span></div>
 <div class="table">
@@ -227,7 +228,7 @@ const say=(t,who,c)=>{L.push({t,who,c});if(L.length>250)L.shift();renderChat()};
 const SUI={s:0,h:1,d:2,c:3};
 function cardH(c,up){
   if(!c)return '<div class="card empty"></div>';
-  if(!up)return `<div class="card back${c.f?' deal':''}"></div>`;
+  if(!up)return `<div class="card back${bkc(S.sel.b)}${c.f?' deal':''}"></div>`;
   const col=c.r==14?0:c.r-1;
   return `<div class="card face${c.f?' deal':''}" style="background-position:${col/12*100}% ${SUI[c.s]/3*100}%"></div>`;
 }
@@ -482,7 +483,11 @@ const MIS=[{k:'play',t:'PLAY 10 HANDS',g:10,r:150},{k:'win',t:'WIN 3 HANDS',g:3,
 const todayM=()=>{if(S.m.d!=today())S.m={d:today(),p:{},c:{}};const o=new Date().getDate();return[o%6,(o+2)%6,(o+4)%6].map(i=>MIS[i])};
 const mev=(k,n=1)=>todayM().forEach(m=>{if(m.k==k)S.m.p[k]=(S.m.p[k]||0)+n});
 const THM=[['green','GREEN FELT',0,1,'#1f7a3a','#1a6c33'],['blue','BLUE FELT',0,10,'#1f4f8a','#1a4478'],['purple','PURPLE FELT',0,15,'#6a2a8a','#5a2276'],['crimson','CRIMSON FELT',0,20,'#8a1f2a','#74191f']];
-const BCK=[['red','RED BACK',0,1,'#ff2127','#a80000'],['blue','BLUE BACK',0,5,'#2a62d6','#143a8a'],['gold','GOLD BACK',0,12,'#ffd84a','#b8860b'],['purple','PURPLE SHADOW',0,18,'#5b21a6','#3a1478','dia','#d9bdfb'],['emerald','EMERALD CROWN',0,25,'#1e7d2c','#135a1d','crown','#8df08d'],['night','NIGHT STAR',0,30,'#454545','#1b1b1b','star','#d0d0d0']];
+const BCK=[['red','RED BACK',0,1,'#ff2127','#a80000'],['blue','BLUE BACK',0,5,'#2a62d6','#143a8a'],['gold','GOLD BACK',0,12,'#ffd84a','#b8860b'],['purple','PURPLE SHADOW',0,18,'#5b21a6','#3a1478','dia','#d9bdfb'],['emerald','EMERALD CROWN',0,25,'#1e7d2c','#135a1d','crown','#8df08d'],['night','NIGHT STAR',0,30,'#454545','#1b1b1b','star','#d0d0d0'],['spade','SPADE',0,1,'#2a62d6','#143a8a',0,0,1],['star','STAR',0,1,'#ffd84a','#b8860b',0,0,1],['heart','HEART',0,1,'#ff2127','#a80000',0,0,1]];
+const BIMG={"spade":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABUCAIAAABLBSOcAAABu0lEQVR42u1Z21HDMBA8eVQCnxTBHy0oKSKdMExaoQYG3AK90AN8GJSLzpL1TGTN6sujOdvr065Pt1LT0zsREdHP9xddD/Xw7MzcIGaizkZ3gLScmj9enZnDaa7yss8383/5d2GO594ztA2oVnoiH6XU44tcqeXO1ppiK3hZO6hsBEAVWZzBcX17HGFM2ooCtQwqA6BG2w9L+LtoSsZgyQBoPJWhloFDAORpSXlP00MtM/YatcxvTkiX4g6AHBDlmPbgD6WbPSvz2V1eSS0zTr/HIfLIJN3pQtLwZBxOs8Vkw6RH1pZDztKU9+M6kTQmL6PxQPNJvayF5Mcyn63/KU9Tm8xwAuIr3cVjDGjB+Vye/7A2fZ9Rs5Yl0TaD49ig7Q5QFKl9zvrCWS4o/tdZ9cU335VWy1blI8OkyJ2YwLtU6gEez5M5nvkhgT2QWI1pVVxjimVqQR1dZZYxVTqhMT3Gq41iYV+mixfLlOx+hu46lkwk/U5RXOExYoMGQDgvI3iMAARA/dUyLRvTkiaGch1Lu8mcYmzN1mhA6tHsmIC/Wa4pn12ZUMsqcjzmUXvoy2Qaa42ALQyVRY9fCB1OwY7hFGYAAAAASUVORK5CYII=","star":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABUCAIAAABLBSOcAAABwUlEQVR42u1ZMXbDIAyVKZfx0LFX8A3SsXvnnsNrxw4enRvkChk95DjtwHs8KhMMQjhWK7YkGP1IX5L16ZbPJwAAgOvyDb/Xy3OHvtlhj4GDLZv4rR9OAHC7nBntuTOvy1wA6O3jFR3BhcmhCU1MI0Z2uJBtA2IMWc5R3de7WUfKPdk6p3wEw9iZpi4hOMwkqNd6RQ0JJPXDCuNu1ElbtD4ptJcJ4ZACkpf2nvAPyan1Hg2ZAvp7Waa97H9yqB9OXC++GrL8uYycL+FAN42z9rKkMoE+KqmPBihaeyoLUlUv64f4oWhbUd7ZIgfcQ5BmegzxTNEY3ajLK4ZsDuyiVFheP2WKGZJ7WU0VRvIvTy9ba8otHhRI6hqCE1Q54R4qTf7Nq5baXkZbbL2MQJT6+imZQ+jfu+qCwnG7nF04wipadONmGtGZ/LhtVHb9ttKGk6sx+lcztC0/N8OdCVu2yDGEQuBZpWOQAlKNUUOmgPS+DPS+TAEpIJG9zEbVFrLQAVTR3Y8lyiECoH3idc+QIajMLTgECY0xOjJz5RQC4blc0MsYHZZzlAT1w7vRxY6R49M4OyclxBDbQgeuGckPF7Ifqbow6EVY5VEAAAAASUVORK5CYII=","heart":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABUCAIAAABLBSOcAAABhElEQVR42u1asRHCMAxUcj6OjpJRGCEzUKSjzAwUmYGSjoIJKDJCNqKgoAiYw46N7CjByb0rzmdHf5bekt5kt9WWiIiofdzpe+zU2piZYE1OiY3kACl76ng9GzNNWYkYKy6n14/3TL0/pH5CyQHKjvmm11NNWY3KKe0+w3f9JyQVNJ7hMoEYigA0gb88htT0OPyYlCYFchmBZQA0TvmhA/4vnLLXwGUAtDyWIZchhgAIuSw9sYGjFvj7AmNZaykKMjFkqyKGYdekvVEAUNBHh2z/iA2eQPv5uU4qYC7z2wrLZa7BXMmxpUhUGsNNDUAzyWWFkDGOLRbLmNcM5wZadAzVITkyeuPMy4+u3uDfyxG6ZUxfVgTSKqiGVENiwsW76Ghb3E3dexJDjmf+LPPzTuQtQKYvK2I5tbi+TDyroECDxgiNEYAACBojYgiAkMvcfZlusgSrLWLLxboez8Ul6YHiNYI6DtAEXnOZ6HlasNUWzpMAh1OeP7UilxFJvgah/EhpPAEU4BmZvMB2ygAAAABJRU5ErkJggg==","purple":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABUCAIAAABLBSOcAAABuUlEQVR42u1aO27DMAxlDCFTpx4gc+/QS3gqUHjsDQp4yAky9AYFOnbJ1ON07jE6dRDAKpJN/WhHDp4m2ZBNRo/PJJ+ye75/JyIi+vn9pstx2D94d1ZY01FjozmHTHjr8+vNvTw+fSjaO51f3MuhH1vfoeYc2j3evYZIWZiW5pQLH2O3Bch0o1gYk4YQ1OnfodWQklEzTArkso3EEBzaHu054K/CqXANIINDt8cy5DLEEBya6Ue9lrSJXGbnyGXrqx9Zw23A7byyewFkUfWjQGP0FC2GKWS+1TTWzmUcNCq9b6fbC9f71NXQSndxiUMFBnIfSQ3qOfVUCFhBzRVs/WuMk6+eI1R6npqkXmEuKwCoHkTJoVDVVhnya03iw/yzLAQp9I6K9lUsG/rRfWO0HPM06PTNNrmfQbZkJ6Elz9fcT2V2Xzb0oxuV4Zor5zJvP+or607xxEmlzjeVvLXwTR6joGJcpvyI5LKsGrKAU+jL0Cjq1wXQGKExwiGcl+G8DDEEh249l5lQlFhIY5CVEC7GEUMFDi2kUyUaavh/jBzngtBUz6k5JRS5rKYNCreRtBVPQeYCZLHxBzSbOlahLZRBAAAAAElFTkSuQmCC","emerald":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABUCAIAAABLBSOcAAABWklEQVR42u1aOxbCIBAMeaksra28jpXHsLDiHNQeIzfyGNYW5G0+kCW8hQTyhsogLxl3Zll2jFLvW2PH99csxv2ynMm/pm0KG8UB6twp0+vppdafhM8z5jW7+dOUHqHiACn1uLpMDTRlzqkpfcSdJ0JpRcMM74OgoYpFfUihcNd043eoZRA1AGU6fpDgy0h7UAZAJ8wy1DJoCIBqqGW2pxt6K9Sy3d2PODdj0oAPxMkaX1AWbhTXPUaiY2SB9TGCngnZHa5PdcZaZnptQ0i/236g+YxZNmOE9QwXl8H5uAgxCRyMAbOA3xda4d4jXxZtx0gE4QlPqN5VmGWePUMYHnnaJ8G08SbwGOEx7nhA2779S/6uwAFNckA7RNTwGCFqAILHCMoACB4jahkAAVBltazzWJzp3IXtHhL1SdDQGQCl9fBiTUiPHcO9HSrOqdX3WlHLqnXQQFlo/AEHH+heZ4mj4wAAAABJRU5ErkJggg==","night":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABUCAIAAABLBSOcAAABoklEQVR42u1a7RGDIAxNOYaoY7RTtGPUwewYdiPX6A/vKCUQaYiCNvwqljPPfBjew9P1cgEAAJimCb5H13XBlQ3WGGhsNAfI4kvja/Sn/aMXtDc8B396v91b95Ch3bP2wOZO3fmM/5vDtHZN+eFzsYuETDZpiBE1pGWfD2izSNGxs1Wyh7BoXVFoL9tdUiugnQD69LIqNYXXaMgU0PE2+drLNIeaADQ8h4ABHqjKXMKX18v8W3tZmg6L0PDDeSjwSrmT2tsx8jTGHE84QaNCL+sfvRTrNYJ0WASTKUzkAIQ/5SW4LVTgctb/5DnLkE7ZymsOsmVeFvWKuzVRL9HHmEuP2cvG10ijYUiIqXvun0rjx6KlYxwvX7QnbP3G7TEsfDaQs4awZRnvwPyiY7wqZXpZFGjNXrbu8VT5oVMFQC4cOSn831tYotvX52XzVHlZOsEL0/nQ7yER36jGqBqjAgI9L9PzMs0hBfR/vWxRmoAVvkELLJpan8Ol5ABNagagzWIXNRT2MrbQlLlmUfgytT5iTJnbAw0iJF8pwoTDqmWfPd77VESCAgKj/QAAAABJRU5ErkJggg=="};
+(function(){let c='';for(const k in BIMG)c+=`.bkp-${k}{--bk:url(${BIMG[k]})}`;const st=document.createElement('style');st.textContent=c;document.head.appendChild(st)})();
+const bkc=id=>BIMG[id]?' px bkp-'+id:'';
+S.sec=S.sec||[];const vis=it=>!it[8]||S.sec.includes(it[0]);
 const EMB={};
 function emb(b){if(!b[6])return 'none';if(EMB[b[0]])return EMB[b[0]];
   const W=30,H=54,ox=15,oy=27;let r='';const px=(x,y)=>{r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`};
@@ -494,7 +499,7 @@ function emb(b){if(!b[6])return 'none';if(EMB[b[0]])return EMB[b[0]];
 const CHS=[['classic','CLASSIC CHIPS',0,1],['neon','NEON CHIPS',0,12],['gold','GOLD CHIPS',0,25]];
 const SHOP={t:THM,b:BCK,c:CHS};const SHOPH={t:['TABLE','The color of the table you play on.'],b:['CARDS','The design on the back of the cards.'],c:['CHIPS','The look of the chips you bet with.']};
 S.bots=S.bots||{};S.set.diff=1;S.set.odds=0;S.set.spd=1;if(!S.set.v3){S.set.v3=1;S.set.mus=0}
-Object.keys(SHOP).forEach(k=>{const it=SHOP[k].find(i=>i[0]==S.sel[k]);if(!it||LVL()<it[3])S.sel[k]=SHOP[k][0][0]});
+Object.keys(SHOP).forEach(k=>{const it=SHOP[k].find(i=>i[0]==S.sel[k]);if(!it||LVL()<it[3]||!vis(it))S.sel[k]=SHOP[k][0][0]});
 function applySkin(){const r=document.documentElement.style,t=THM.find(x=>x[0]==S.sel.t),b=BCK.find(x=>x[0]==S.sel.b);r.setProperty('--felt',t[4]);r.setProperty('--felt2',t[5]);r.setProperty('--b1',b[4]);r.setProperty('--b2',b[5]);r.setProperty('--emb',emb(b));document.body.className='cs-'+S.sel.c}
 /* sounds */
 function tone(f,t,d,ty,g){const a=ac();if(!a||!S.set.snd)return;const o=a.createOscillator(),v=a.createGain();o.type=ty;o.frequency.value=f;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v);v.connect(a.destination);o.start(t);o.stop(t+d)}
@@ -535,7 +540,7 @@ function newBot(buy){const used=P.map(p=>p.n);let c=POOL.filter((b,i)=>!used.inc
 function init(buy,n){
   P=[{n:'YOU',st:'PLAYER',chips:buy,me:1}];dealer=0;board=[];
   shuffle(POOL.map((b,i)=>i).filter(i=>UNL[i]<=LVL())).slice(0,(n||4)-1).forEach(i=>P.push({...POOL[i],chips:buy}));
-  $('#deck').innerHTML=[0,1,2,3,4].map(i=>`<div class="card back" style="--i:${i}"></div>`).join('');
+  $('#deck').innerHTML=[0,1,2,3,4].map(i=>`<div class="card back${bkc(S.sel.b)}" style="--i:${i}"></div>`).join('');
   $('#ctl').innerHTML='';$('#odds').textContent='';$('#glow').className='';L=[];render();renderChat()}
 async function tourEnd(win,place){G.over=1;const pr=win?350:place==2?100:0;S.coins+=pr;S.xp+=win?100:place==2?40:10;sv();say(win?'YOU WON THE TOURNAMENT!':'You finished #'+place);await waitBtn((win?'YOU WIN! ':'PLACE '+place+'  ')+'+$'+pr+' - MENU');gen++;M('home')}
 function ask(msg,yes,ok){const d=document.createElement('div');d.id='dlg';d.innerHTML=`<div class="dbx"><div class="dt">${msg}</div><div class="dr"><button class="b-c" id="dn">STAY</button><button class="b-f" id="dy">${ok||'OK'}</button></div></div>`;document.body.appendChild(d);$('#dn').onclick=()=>d.remove();$('#dy').onclick=()=>{d.remove();yes()}}
@@ -553,8 +558,9 @@ async function play(c){
   }}catch(e){if(e!=='quit')throw e}}
 function code(){const v=($('#cd').value||'').trim();let n='WRONG CODE';
   if(v=='858585'){S.inf=1;S.coins=9999999;n='INFINITE MONEY ON!'}
+  else if(v=='234567'){const n0=S.sec.length;['spade','star','heart'].forEach(x=>{if(!S.sec.includes(x))S.sec.push(x)});n=n0==3?'SECRET CARDS ALREADY UNLOCKED - CHECK THE SHOP':'3 SECRET CARDS UNLOCKED! SPADE, STAR, HEART - CHECK THE SHOP'}
   else if(v=='106106'){S.xp=Math.max(S.xp,50*29*29);n='MAX LEVEL (30) REACHED!'}
-  sv();M('set',n)}
+  sv();M('set',n,true)}
 /* ---- tutorial ---- */
 const lc2=t=>({r:{A:14,K:13,Q:12,J:11,T:10}[t[0]]||+t[0],s:t[1]});
 const crow=(cs,w)=>`<div class="tc" style="--cw:${w}px">${cs.map(c=>cardH(c,true)).join('')}</div>`;
@@ -612,43 +618,53 @@ function A(f,x,n){
   else if(f=='claim'){const m=MIS.find(m=>m.k==x);S.coins+=m.r;S.xp+=20;S.m.c[x]=1}
   else if(f=='set'){const s=S.set;s[x]=s[x]?0:1;if(x=='mus'||x=='snd'){ac();music()}}
   else if(f=='reset'){ask('ERASE ALL PROGRESS?',()=>{try{localStorage.removeItem('pp1')}catch(e){}location.reload()},'ERASE');return}
-  sv();M(f=='sel'?'shop':f=='claim'?'mis':f=='set'?'set':'home')}
-function M(sc,note){
-  CUR=sc;inGame=false;setGuard(sc!='home');
+  sv();M(f=='sel'?'shop':f=='claim'?'mis':f=='set'?'set':'home',undefined,f=='sel'||f=='claim'||f=='set')}
+function M(sc,note,keep){
+  const pst=$('#menu').scrollTop;CUR=sc;inGame=false;setGuard(sc!='home');
   const m=$('#menu'),l=LVL(),lo=50*(l-1)*(l-1),hi=50*l*l,pct=Math.round((S.xp-lo)/(hi-lo)*100),mi=todayM();let h='';
   const head=`<div class="mt">PIXEL POKER</div><div class="su">${['s','h','d','c'].map(s=>`<span style="color:${s=='h'||s=='d'?'#e33':'#fff'}">${suit(s)}</span>`).join('')}</div>`;
-  const back=B('BACK',"M('home')");
+  const back='';
   if(sc=='home'){const cl=mi.some(m=>(S.m.p[m.k]||0)>=m.g&&!S.m.c[m.k]);
     h=head+`<div class="card2"><div class="r"><span>LEVEL ${l}</span><span style="color:#ffd84a">$${S.coins}</span></div><div class="xp"><i style="width:${pct}%"></i></div><div class="r" style="font-size:8px;color:#8ff"><span>XP ${S.xp-lo} / ${hi-lo}</span><span>NEXT: LVL ${l+1}</span></div></div>`+(note?`<div class="card2" style="color:${/BONUS/.test(note)?'#5dff7a':'#f88'}">${note}</div>`:'')+
     (S.bonus!=today()?B('DAILY BONUS +$200',"A('bonus')",'b-a'):'')+B('PLAY',"M('cash')",'b-c big')+(S.coins<100?`<div class="card2">FREE PLAY: LEAVE THE TABLE WITH PROFIT OVER $1000 AND KEEP $5 OF EVERY $20 PROFIT.</div>`+B('FREE PLAY - 4 PLAYERS',"A('prac',4)",'b-a')+B('FREE PLAY - 6 PLAYERS',"A('prac',6)",'b-a'):`<button class="mb" disabled>FREE PLAY (WHEN BROKE)</button>`)+B('DAILY MISSIONS'+(cl?' (!)':''),"M('mis')",'b-r big')+B('SHOP',"M('shop')")+B('ROBOTS ('+Object.keys(S.bots).filter(n=>POOL.some(b=>b.n==n)).length+'/'+POOL.length+')',"M('bots')")+B('STATS & HISTORY',"M('stats')")+B('SETTINGS',"M('set')")+B('HOW TO PLAY',"M('learn')",'b-bl')}
   else if(sc=='cash')h=head+`<div class="card2">Pick your buy-in. Your coins: $${S.coins}. Leave the table to cash out your chips.</div>`+(note?`<div class="card2" style="color:${/BONUS/.test(note)?'#5dff7a':'#f88'}">${note}</div>`:'')+STK.map((k,i)=>S.coins<k[2]?`<button class="mb" disabled><span class="bi">BUY-IN $${k[2]}</span><span class="bl">BLINDS $${k[0]}/$${k[1]} - NEED MORE COINS</span></button>`:`<div class="card2"><div class="h">BUY-IN $${k[2]} - BLINDS $${k[0]}/$${k[1]}</div><div class="r" style="gap:8px"><button class="b-c" style="flex:1;padding:12px 6px" onclick="A('cash',${i},4)">4 PLAYERS</button><button class="b-a" style="flex:1;padding:12px 6px" onclick="A('cash',${i},6)">6 PLAYERS</button></div></div>`).join('')+back;
-  else if(sc=='shop')h=head+`<div class="card2">YOUR LEVEL: ${l}<br>Items unlock by level only. No coins needed.</div>`+(note?`<div class="card2" style="color:${/BONUS/.test(note)?'#5dff7a':'#f88'}">${note}</div>`:'')+Object.keys(SHOP).map(k=>`<div class="card2"><div class="h">${SHOPH[k][0]}</div><div style="font-size:8px;color:#8ff;margin-bottom:6px">${SHOPH[k][1]}</div>${SHOP[k].map(it=>`<div class="r"><span>${k=='b'?`<span class="card back" style="--cw:24px;--b1:${it[4]};--b2:${it[5]};--emb:${emb(it)};display:inline-block;vertical-align:middle;margin-right:8px"></span>`:''}${it[1]}</span>${l<it[3]?`<button disabled>LVL ${it[3]}</button>`:`<button class="${S.sel[k]==it[0]?'b-c':''}" onclick="A('sel','${k}|${it[0]}')">${S.sel[k]==it[0]?'USING':'USE'}</button>`}</div>`).join('')}</div>`).join('')+back;
+  else if(sc=='shop')h=head+`<div class="card2">YOUR LEVEL: ${l}<br>Items unlock by level only. No coins needed.</div>`+(note?`<div class="card2" style="color:${/BONUS/.test(note)?'#5dff7a':'#f88'}">${note}</div>`:'')+Object.keys(SHOP).map(k=>`<div class="card2"><div class="h">${SHOPH[k][0]}</div><div style="font-size:8px;color:#8ff;margin-bottom:6px">${SHOPH[k][1]}</div>${SHOP[k].filter(vis).map(it=>`<div class="r"><span>${k=='b'?`<span class="card back${bkc(it[0])}" style="--cw:24px;--b1:${it[4]};--b2:${it[5]};--emb:${emb(it)};display:inline-block;vertical-align:middle;margin-right:8px"></span>`:''}${it[1]}</span>${l<it[3]?`<button disabled>LVL ${it[3]}</button>`:`<button class="${S.sel[k]==it[0]?'b-c':''}" onclick="A('sel','${k}|${it[0]}')">${S.sel[k]==it[0]?'USING':'USE'}</button>`}</div>`).join('')}</div>`).join('')+back;
   else if(sc=='mis')h=head+mi.map(m=>{const p=Math.min(m.g,S.m.p[m.k]||0);return `<div class="card2"><div>${m.t}</div><div class="r"><span>${p}/${m.g} - REWARD $${m.r}</span>${S.m.c[m.k]?'<span>DONE</span>':p>=m.g?`<button class="b-c" onclick="A('claim','${m.k}')">CLAIM</button>`:''}</div></div>`}).join('')+`<div class="card2">New missions every day.</div>`+back;
   else if(sc=='stats'){const t=S.st;h=head+`<div class="card2"><div class="r"><span>HANDS</span><span>${t.h}</span></div><div class="r"><span>WINS</span><span>${t.w} (${t.h?Math.round(t.w/t.h*100):0}%)</span></div><div class="r"><span>BEST HAND</span><span>${t.best==9?'ROYAL FLUSH':NAMES[t.best]}</span></div><div class="r"><span>BIGGEST POT</span><span>$${t.big}</span></div><div class="r"><span>NET CHIPS</span><span>$${t.earn}</span></div></div><div class="card2"><div class="h">LAST HANDS</div>${S.hist.map(x=>`<div class="r"><span>${x.w}: ${x.h} $${x.p}</span><span style="color:${x.d>0?'#5dff7a':x.d<0?'#f66':'#fff'}">${x.d>0?'+':''}${x.d}</span></div>`).join('')||'None yet'}</div>`+back}
   else if(sc=='bots'){const met=POOL.filter(b=>S.bots[b.n]);h=head+`<div class="card2"><div class="h">ROBOT COLLECTION</div>Robots you have played against appear here: ${met.length}/${POOL.length} met.</div>`+POOL.map(b=>{const r=S.bots[b.n];return r?`<div class="card2"><div class="r"><span class="h">${b.n}</span></div><div class="fa" style="margin:6px 0">${b.d}</div><div class="r" style="font-size:9px"><span>HANDS ${r.h}</span><span><span style="color:#5dff7a">YOU ${r.w}</span> / <span style="color:#f88">BOT ${r.l}</span></span></div></div>`:`<div class="card2" style="opacity:.45"><div class="r"><span>? ? ?</span><span>NOT MET YET</span></div></div>`}).join('')+back}
-  else if(sc=='learn')h=head+`<div class="card2"><div class="h">HOW TO PLAY</div>Learn Texas Hold'em step by step: the rules, the hand rankings and a few practice hands.</div>`+B('1. THE RULES',"M('rules')",'b-c')+B('2. HAND RANKINGS',"M('ranks')",'b-r')+B('3. PRACTICE HANDS ('+DRILL.length+')',"dgo(0)",'b-a')+B('BACK',"M('home')");
-  else if(sc=='rules')h=head+RULES.map(r=>`<div class="card2"><div class="h">${r[0]}</div><div class="fa">${r[1]}</div></div>`).join('')+B('NEXT: HAND RANKINGS',"M('ranks')",'b-r')+B('BACK',"M('learn')");
-  else if(sc=='ranks')h=head+`<div class="card2"><div class="h">HAND RANKINGS</div><div class="fa">From the strongest (1) to the weakest (10). You always play the best 5 cards out of your 7.</div></div>`+RANKS.map((r,i)=>`<div class="card2"><div class="h">${i+1}. ${r[0]}</div><div class="fa">${r[1]}</div>${crow(r[2].split(' ').map(lc2),44)}</div>`).join('')+`<div class="card2"><div class="fa">SAME HAND TYPE? The higher cards win. If they are still equal, the pot is split.</div></div>`+B('NEXT: PRACTICE HANDS',"dgo(0)",'b-a')+B('BACK',"M('learn')");
-  else if(sc=='drill')h=head+drillHtml()+B('BACK',"M('learn')");
+  else if(sc=='learn')h=head+`<div class="card2"><div class="h">HOW TO PLAY</div>Learn Texas Hold'em step by step: the rules, the hand rankings and a few practice hands.</div>`+B('1. THE RULES',"M('rules')",'b-c')+B('2. HAND RANKINGS',"M('ranks')",'b-r')+B('3. PRACTICE HANDS ('+DRILL.length+')',"dgo(0)",'b-a');
+  else if(sc=='rules')h=head+RULES.map(r=>`<div class="card2"><div class="h">${r[0]}</div><div class="fa">${r[1]}</div></div>`).join('')+B('NEXT: HAND RANKINGS',"M('ranks')",'b-r');
+  else if(sc=='ranks')h=head+`<div class="card2"><div class="h">HAND RANKINGS</div><div class="fa">From the strongest (1) to the weakest (10). You always play the best 5 cards out of your 7.</div></div>`+RANKS.map((r,i)=>`<div class="card2"><div class="h">${i+1}. ${r[0]}</div><div class="fa">${r[1]}</div>${crow(r[2].split(' ').map(lc2),44)}</div>`).join('')+`<div class="card2"><div class="fa">SAME HAND TYPE? The higher cards win. If they are still equal, the pot is split.</div></div>`+B('NEXT: PRACTICE HANDS',"dgo(0)",'b-a');
+  else if(sc=='drill')h=head+drillHtml();
   else if(sc=='set'){const s=S.set,o=v=>v?'ON':'OFF';h=head+(note?`<div class="card2" style="color:${note.startsWith('WRONG')?'#f88':'#5dff7a'}">${note}</div>`:'')+B('SOUND: '+o(s.snd),"A('set','snd')")+B('MUSIC: '+o(s.mus),"A('set','mus')")+(()=>{const v=s.mv==null?50:s.mv;return `<div class="card2"><div class="r"><span>MUSIC VOLUME</span><span id="mvl">${v}%</span></div><input type="range" min="0" max="100" step="5" value="${v}" oninput="mvol(this.value)"></div>`})()+`<div class="card2"><div>SECRET CODE (6 DIGITS)</div><div class="r"><input id="cd" type="tel" inputmode="numeric" maxlength="6" placeholder="000000" style="flex:1;min-width:0;font:inherit;font-size:16px;padding:10px;border:4px solid #000;background:#fff;color:#000"><button class="b-c" onclick="code()">OK</button></div></div>`+B('RESET ALL PROGRESS',"A('reset')",'b-f')+back}
   const par={rules:'learn',ranks:'learn',drill:'learn'}[sc]||'home';
   if(sc!='home')h=`<button class="mb tb" onclick="M('${par}')">&lsaquo; BACK</button>`+h;
-  m.innerHTML='<div class="in">'+h+'</div>';m.style.display='block';m.scrollTop=0}
+  m.innerHTML='<div class="in">'+h+'</div>';m.style.display='block';m.scrollTop=keep?pst:0}
 document.documentElement.style.setProperty('--spr',`url(${SPR})`);
 $('#mn').onclick=askLeave;
 document.addEventListener('pointerdown',()=>{if(S.set.mus&&S.set.snd)music()},{once:true});
-/* ---- back navigation: in-app BACK buttons + phone back button (history guard) ---- */
-let CUR='home',inGame=false,guard=false,want=false,busy=false;
-function sync(){if(busy)return;if(want&&!guard){history.pushState({g:1},'');guard=true}else if(!want&&guard){busy=true;history.back()}}
+/* ---- back navigation: phone back button + in-app BACK (works like "go to previous screen") ---- */
+let CUR='home',inGame=false,guard=false,want=false,busy=false,NB=false;
+const PAR={rules:'learn',ranks:'learn',drill:'learn'};
+function sync(){if(NB||busy)return;if(want&&!guard){history.pushState({g:1},'');guard=true}else if(!want&&guard){busy=true;history.back()}}
 function setGuard(w){want=w;sync()}
 function askLeave(){if($('#dlg'))return;ask('LEAVE THE TABLE?<br>CHIPS YOU ALREADY BET ARE RETURNED AND ALL YOUR CHIPS GO BACK TO YOUR COINS.',leave,'LEAVE')}
+function goBack(){
+  const d=$('#dlg');
+  if(d){d.remove();return true}
+  if(inGame){if(G.over){gen++;$('#ctl').innerHTML='';M('home')}else askLeave();return true}
+  if(CUR!='home'){M(PAR[CUR]||'home');return true}
+  return false}
 window.addEventListener('popstate',()=>{
   if(busy){busy=false;guard=false;sync();return}
-  guard=false;
-  const d=$('#dlg');
-  if(d){d.remove()}
-  else if(inGame){if(G.over){gen++;$('#ctl').innerHTML='';M('home')}else askLeave()}
-  else if(CUR!='home')M('home');
-  sync()});
+  guard=false;goBack();sync()});
+/* Android (Capacitor): the phone back button goes to the previous screen; on the home screen it closes the app */
+try{
+  const C=window.Capacitor;
+  if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.registerPlugin){
+    const AP=C.registerPlugin('App');
+    AP.addListener('backButton',()=>{if(!goBack()){try{AP.exitApp()}catch(e){}}}).then(()=>{NB=true;if(guard){busy=true;history.back()}}).catch(()=>{});
+  }
+}catch(e){}
 applySkin();todayM();M('home');
 </script></body></html>
