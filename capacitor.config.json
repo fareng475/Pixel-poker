@@ -1,0 +1,9 @@
+{
+  "appId": "com.pixelpoker.game",
+  "appName": "Pixel Poker",
+  "webDir": "www",
+  "backgroundColor": "#1b1226",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "force"
+  }
+}
