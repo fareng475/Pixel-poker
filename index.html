@@ -105,8 +105,10 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .tc{display:flex;gap:3px;justify-content:center;margin:8px 0}
 .tc .card{filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
 .ok{color:#5dff7a}.no{color:#f88}
+.b-bl{background:#2a62d6;color:#fff}
+.tb{position:sticky;top:0;z-index:5;display:inline-block;width:auto;margin:0 0 8px;padding:10px 16px;font-size:11px;background:#2a62d6;color:#fff}
 </style></head><body><div id="glow"></div><div id="menu"></div><div class="wrap"><div id="sc">
-<h1>PIXEL POKER</h1><div id="bar"><button id="mn" class="b-f">EXIT</button><span id="bk"></span></div>
+<h1>PIXEL POKER</h1><div id="bar"><button id="mn" class="b-f">&lsaquo; BACK</button><span id="bk"></span></div>
 <div class="table">
   <div class="bots" id="bots"></div>
   <div class="mid">
@@ -513,10 +515,14 @@ async function afterHand(live){
   const ws=P.filter(p=>p.win),w0=ws[0],sd=live.length>1,me=P[0];let rk=0;
   if(sd&&w0){rk=w0.ev[0];if(rk==8&&w0.ev[1]==14)rk=9}
   glow(rk);if(rk>=2)say(rk==9?'*** ROYAL FLUSH! ***':'GREAT HAND!');if(rk)sndWin(rk);
-  const net=me.chips-me.s0,pot=ws.reduce((a,p)=>a+p.win,0);let xp=5;
+  const net=me.chips-me.s0,pot=ws.reduce((a,p)=>a+p.win,0);let xp=2,mrk=0;
+  if(sd&&me.win&&me.ev){mrk=me.ev[0];if(mrk==8&&me.ev[1]==14)mrk=9}
   S.st.h++;mev('play');S.st.earn+=net;
-  if(net>0){S.st.w++;mev('win');xp+=15+rk*5;if(pot>S.st.big)S.st.big=pot;if(pot>=100)mev('pot');if(me.all)mev('allin');if(sd){mev('pair');if(rk>=4)mev('big');if(rk>S.st.best)S.st.best=rk}}
-  const l0=LVL();S.xp+=xp;if(LVL()>l0)say('LEVEL UP! LVL '+LVL());
+  if(net>0){S.st.w++;mev('win');if(pot>S.st.big)S.st.big=pot;if(pot>=100)mev('pot');if(me.all)mev('allin');if(sd){mev('pair');if(mrk>=4)mev('big');if(mrk>S.st.best)S.st.best=mrk}
+    /* XP for a win = 10 base + hand strength bonus + profit bonus (profit measured in big blinds), x stake multiplier */
+    const HX=[0,2,5,8,12,16,22,30,40,60][mrk],amt=Math.min(100,Math.round(4*Math.sqrt(net/BB))),mul=1+Math.log10(Math.max(1,BB/10))*.25;
+    xp=Math.round((10+HX+amt)*mul)}
+  const l0=LVL();S.xp+=xp;say('+'+xp+' XP'+(net>0?' (WIN)':''));if(LVL()>l0)say('LEVEL UP! LVL '+LVL());
   P.slice(1).forEach(p=>{if(p.out)return;const d=p.chips-p.s0;
     p.streak=d>0?Math.max(1,(p.streak||0)+1):d<0?Math.min(-1,(p.streak||0)-1):(p.streak||0);
     p.fc=p.fold?(p.fc||0)+1:0;if(p.tilt>0)p.tilt--;if(d<-BB*6)p.tilt=4;if(p.cool>0)p.cool--;
@@ -535,7 +541,7 @@ async function tourEnd(win,place){G.over=1;const pr=win?350:place==2?100:0;S.coi
 function ask(msg,yes,ok){const d=document.createElement('div');d.id='dlg';d.innerHTML=`<div class="dbx"><div class="dt">${msg}</div><div class="dr"><button class="b-c" id="dn">STAY</button><button class="b-f" id="dy">${ok||'OK'}</button></div></div>`;document.body.appendChild(d);$('#dn').onclick=()=>d.remove();$('#dy').onclick=()=>{d.remove();yes()}}
 function leave(){if(G.over)return;G.over=1;let note;if(G.mode=='cash'){const me=P[0];S.coins+=me.chips+(me.fold?0:(me.tot||0))}else if(G.mode=='prac'){const b=pracBonus();if(b>0){S.coins+=b;note='FREE PLAY PROFIT BONUS +$'+b}}gen++;$('#ctl').innerHTML='';sv();M('home',note)}
 async function play(c){
-  gen++;const my=gen;G=c;SB=c.sb;BB=c.bb;handNo=0;H={n:0,r:0,f:0};$('#menu').style.display='none';init(c.buy,c.n);music();
+  gen++;const my=gen;G=c;SB=c.sb;BB=c.bb;handNo=0;H={n:0,r:0,f:0};$('#menu').style.display='none';inGame=true;setGuard(true);init(c.buy,c.n);music();
   try{while(!G.over&&my==gen){
     await waitBtn(handNo?'NEXT HAND':'START GAME');
     if(my!=gen)return;
@@ -608,12 +614,13 @@ function A(f,x,n){
   else if(f=='reset'){ask('ERASE ALL PROGRESS?',()=>{try{localStorage.removeItem('pp1')}catch(e){}location.reload()},'ERASE');return}
   sv();M(f=='sel'?'shop':f=='claim'?'mis':f=='set'?'set':'home')}
 function M(sc,note){
+  CUR=sc;inGame=false;setGuard(sc!='home');
   const m=$('#menu'),l=LVL(),lo=50*(l-1)*(l-1),hi=50*l*l,pct=Math.round((S.xp-lo)/(hi-lo)*100),mi=todayM();let h='';
   const head=`<div class="mt">PIXEL POKER</div><div class="su">${['s','h','d','c'].map(s=>`<span style="color:${s=='h'||s=='d'?'#e33':'#fff'}">${suit(s)}</span>`).join('')}</div>`;
   const back=B('BACK',"M('home')");
   if(sc=='home'){const cl=mi.some(m=>(S.m.p[m.k]||0)>=m.g&&!S.m.c[m.k]);
-    h=head+`<div class="card2"><div class="r"><span>LEVEL ${l}</span><span style="color:#ffd84a">$${S.coins}</span></div><div class="xp"><i style="width:${pct}%"></i></div></div>`+(note?`<div class="card2" style="color:${/BONUS/.test(note)?'#5dff7a':'#f88'}">${note}</div>`:'')+
-    (S.bonus!=today()?B('DAILY BONUS +$200',"A('bonus')",'b-a'):'')+B('PLAY',"M('cash')",'b-c big')+(S.coins<100?`<div class="card2">FREE PLAY: LEAVE THE TABLE WITH PROFIT OVER $1000 AND KEEP $5 OF EVERY $20 PROFIT.</div>`+B('FREE PLAY - 4 PLAYERS',"A('prac',4)",'b-a')+B('FREE PLAY - 6 PLAYERS',"A('prac',6)",'b-a'):`<button class="mb" disabled>FREE PLAY (WHEN BROKE)</button>`)+B('HOW TO PLAY',"M('learn')",'b-a')+B('DAILY MISSIONS'+(cl?' (!)':''),"M('mis')",'b-r big')+B('SHOP',"M('shop')")+B('ROBOTS ('+Object.keys(S.bots).filter(n=>POOL.some(b=>b.n==n)).length+'/'+POOL.length+')',"M('bots')")+B('STATS & HISTORY',"M('stats')")+B('SETTINGS',"M('set')")}
+    h=head+`<div class="card2"><div class="r"><span>LEVEL ${l}</span><span style="color:#ffd84a">$${S.coins}</span></div><div class="xp"><i style="width:${pct}%"></i></div><div class="r" style="font-size:8px;color:#8ff"><span>XP ${S.xp-lo} / ${hi-lo}</span><span>NEXT: LVL ${l+1}</span></div></div>`+(note?`<div class="card2" style="color:${/BONUS/.test(note)?'#5dff7a':'#f88'}">${note}</div>`:'')+
+    (S.bonus!=today()?B('DAILY BONUS +$200',"A('bonus')",'b-a'):'')+B('PLAY',"M('cash')",'b-c big')+(S.coins<100?`<div class="card2">FREE PLAY: LEAVE THE TABLE WITH PROFIT OVER $1000 AND KEEP $5 OF EVERY $20 PROFIT.</div>`+B('FREE PLAY - 4 PLAYERS',"A('prac',4)",'b-a')+B('FREE PLAY - 6 PLAYERS',"A('prac',6)",'b-a'):`<button class="mb" disabled>FREE PLAY (WHEN BROKE)</button>`)+B('DAILY MISSIONS'+(cl?' (!)':''),"M('mis')",'b-r big')+B('SHOP',"M('shop')")+B('ROBOTS ('+Object.keys(S.bots).filter(n=>POOL.some(b=>b.n==n)).length+'/'+POOL.length+')',"M('bots')")+B('STATS & HISTORY',"M('stats')")+B('SETTINGS',"M('set')")+B('HOW TO PLAY',"M('learn')",'b-bl')}
   else if(sc=='cash')h=head+`<div class="card2">Pick your buy-in. Your coins: $${S.coins}. Leave the table to cash out your chips.</div>`+(note?`<div class="card2" style="color:${/BONUS/.test(note)?'#5dff7a':'#f88'}">${note}</div>`:'')+STK.map((k,i)=>S.coins<k[2]?`<button class="mb" disabled><span class="bi">BUY-IN $${k[2]}</span><span class="bl">BLINDS $${k[0]}/$${k[1]} - NEED MORE COINS</span></button>`:`<div class="card2"><div class="h">BUY-IN $${k[2]} - BLINDS $${k[0]}/$${k[1]}</div><div class="r" style="gap:8px"><button class="b-c" style="flex:1;padding:12px 6px" onclick="A('cash',${i},4)">4 PLAYERS</button><button class="b-a" style="flex:1;padding:12px 6px" onclick="A('cash',${i},6)">6 PLAYERS</button></div></div>`).join('')+back;
   else if(sc=='shop')h=head+`<div class="card2">YOUR LEVEL: ${l}<br>Items unlock by level only. No coins needed.</div>`+(note?`<div class="card2" style="color:${/BONUS/.test(note)?'#5dff7a':'#f88'}">${note}</div>`:'')+Object.keys(SHOP).map(k=>`<div class="card2"><div class="h">${SHOPH[k][0]}</div><div style="font-size:8px;color:#8ff;margin-bottom:6px">${SHOPH[k][1]}</div>${SHOP[k].map(it=>`<div class="r"><span>${k=='b'?`<span class="card back" style="--cw:24px;--b1:${it[4]};--b2:${it[5]};--emb:${emb(it)};display:inline-block;vertical-align:middle;margin-right:8px"></span>`:''}${it[1]}</span>${l<it[3]?`<button disabled>LVL ${it[3]}</button>`:`<button class="${S.sel[k]==it[0]?'b-c':''}" onclick="A('sel','${k}|${it[0]}')">${S.sel[k]==it[0]?'USING':'USE'}</button>`}</div>`).join('')}</div>`).join('')+back;
   else if(sc=='mis')h=head+mi.map(m=>{const p=Math.min(m.g,S.m.p[m.k]||0);return `<div class="card2"><div>${m.t}</div><div class="r"><span>${p}/${m.g} - REWARD $${m.r}</span>${S.m.c[m.k]?'<span>DONE</span>':p>=m.g?`<button class="b-c" onclick="A('claim','${m.k}')">CLAIM</button>`:''}</div></div>`}).join('')+`<div class="card2">New missions every day.</div>`+back;
@@ -624,9 +631,24 @@ function M(sc,note){
   else if(sc=='ranks')h=head+`<div class="card2"><div class="h">HAND RANKINGS</div><div class="fa">From the strongest (1) to the weakest (10). You always play the best 5 cards out of your 7.</div></div>`+RANKS.map((r,i)=>`<div class="card2"><div class="h">${i+1}. ${r[0]}</div><div class="fa">${r[1]}</div>${crow(r[2].split(' ').map(lc2),44)}</div>`).join('')+`<div class="card2"><div class="fa">SAME HAND TYPE? The higher cards win. If they are still equal, the pot is split.</div></div>`+B('NEXT: PRACTICE HANDS',"dgo(0)",'b-a')+B('BACK',"M('learn')");
   else if(sc=='drill')h=head+drillHtml()+B('BACK',"M('learn')");
   else if(sc=='set'){const s=S.set,o=v=>v?'ON':'OFF';h=head+(note?`<div class="card2" style="color:${note.startsWith('WRONG')?'#f88':'#5dff7a'}">${note}</div>`:'')+B('SOUND: '+o(s.snd),"A('set','snd')")+B('MUSIC: '+o(s.mus),"A('set','mus')")+(()=>{const v=s.mv==null?50:s.mv;return `<div class="card2"><div class="r"><span>MUSIC VOLUME</span><span id="mvl">${v}%</span></div><input type="range" min="0" max="100" step="5" value="${v}" oninput="mvol(this.value)"></div>`})()+`<div class="card2"><div>SECRET CODE (6 DIGITS)</div><div class="r"><input id="cd" type="tel" inputmode="numeric" maxlength="6" placeholder="000000" style="flex:1;min-width:0;font:inherit;font-size:16px;padding:10px;border:4px solid #000;background:#fff;color:#000"><button class="b-c" onclick="code()">OK</button></div></div>`+B('RESET ALL PROGRESS',"A('reset')",'b-f')+back}
+  const par={rules:'learn',ranks:'learn',drill:'learn'}[sc]||'home';
+  if(sc!='home')h=`<button class="mb tb" onclick="M('${par}')">&lsaquo; BACK</button>`+h;
   m.innerHTML='<div class="in">'+h+'</div>';m.style.display='block';m.scrollTop=0}
 document.documentElement.style.setProperty('--spr',`url(${SPR})`);
-$('#mn').onclick=()=>ask('LEAVE THE TABLE?<br>CHIPS YOU ALREADY BET ARE RETURNED AND ALL YOUR CHIPS GO BACK TO YOUR COINS.',leave,'LEAVE');
+$('#mn').onclick=askLeave;
 document.addEventListener('pointerdown',()=>{if(S.set.mus&&S.set.snd)music()},{once:true});
+/* ---- back navigation: in-app BACK buttons + phone back button (history guard) ---- */
+let CUR='home',inGame=false,guard=false,want=false,busy=false;
+function sync(){if(busy)return;if(want&&!guard){history.pushState({g:1},'');guard=true}else if(!want&&guard){busy=true;history.back()}}
+function setGuard(w){want=w;sync()}
+function askLeave(){if($('#dlg'))return;ask('LEAVE THE TABLE?<br>CHIPS YOU ALREADY BET ARE RETURNED AND ALL YOUR CHIPS GO BACK TO YOUR COINS.',leave,'LEAVE')}
+window.addEventListener('popstate',()=>{
+  if(busy){busy=false;guard=false;sync();return}
+  guard=false;
+  const d=$('#dlg');
+  if(d){d.remove()}
+  else if(inGame){if(G.over){gen++;$('#ctl').innerHTML='';M('home')}else askLeave()}
+  else if(CUR!='home')M('home');
+  sync()});
 applySkin();todayM();M('home');
 </script></body></html>
